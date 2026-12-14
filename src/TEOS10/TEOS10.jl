@@ -12,6 +12,7 @@ export
 
 using SeawaterPolynomials: AbstractSeawaterPolynomial, BoussinesqEquationOfState
 
+import Adapt
 import SeawaterPolynomials: ρ, ρ′, ρ″, thermal_sensitivity, haline_sensitivity, with_float_type
 
 include("density_computation.jl")

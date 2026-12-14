@@ -162,7 +162,8 @@ to be CPU arrays) and rounded to `FT`. The result holds, with `Nz = length(refer
 
 The array types are type parameters, and `RecenteredTEOS10SeawaterPolynomial(coefficients,
 reference_temperature, reference_salinity, reference_scaled_salinity, reference_geopotential_height)`
-rebuilds the polynomial with other arrays (for example, GPU arrays) holding the same values.
+rebuilds the polynomial with other arrays (for example, GPU arrays) holding the same values,
+which is what `Adapt.adapt` does.
 
 The re-centered polynomial evaluates the density difference from the reference state of a level
 [`ρ″`](@ref SeawaterPolynomials.ρ″) without subtracting two large numbers, which makes it
@@ -205,6 +206,13 @@ RecenteredTEOS10SeawaterPolynomial(reference_temperature, reference_salinity, re
     RecenteredTEOS10SeawaterPolynomial(Float64, reference_temperature,
                                                 reference_salinity,
                                                 reference_geopotential_height)
+
+Adapt.adapt_structure(to, polynomial::RecenteredTEOS10SeawaterPolynomial) =
+    RecenteredTEOS10SeawaterPolynomial(Adapt.adapt(to, polynomial.coefficients),
+                                       Adapt.adapt(to, polynomial.reference_temperature),
+                                       Adapt.adapt(to, polynomial.reference_salinity),
+                                       Adapt.adapt(to, polynomial.reference_scaled_salinity),
+                                       Adapt.adapt(to, polynomial.reference_geopotential_height))
 
 Base.eltype(::RecenteredTEOS10SeawaterPolynomial{FT}) where FT = FT
 

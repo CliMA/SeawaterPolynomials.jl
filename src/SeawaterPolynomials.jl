@@ -1,6 +1,7 @@
 module SeawaterPolynomials
 
 import Base
+import Adapt
 
 """
     thermal_sensitivity(θ, Sᴬ, Z, equation_of_state)
@@ -69,6 +70,9 @@ function Base.show(io::IO, eos::BoussinesqEquationOfState)
     print(io, "├── seawater_polynomial: ", summary(eos.seawater_polynomial), '\n')
     print(io, "└── reference_density: ", eos.reference_density)
 end
+
+Adapt.adapt_structure(to, eos::BoussinesqEquationOfState) =
+    BoussinesqEquationOfState(Adapt.adapt(to, eos.seawater_polynomial), eos.reference_density)
 
 @inline reference_density(eos) = eos.reference_density
 

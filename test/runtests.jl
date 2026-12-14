@@ -200,6 +200,13 @@ end
 
 allocations(f, arguments...) = @allocated f(arguments...)
 
+const Adapt = SeawaterPolynomials.Adapt
+
+""" An adaptor that replaces every `Array` with a view of it, as GPU adaptors replace it with a device array. """
+struct ViewAdaptor end
+
+Adapt.adapt_storage(::ViewAdaptor, a::Array) = view(a, axes(a)...)
+
 @testset "Second-order seawater polynomials" begin
     for coefficient_set in (
                             :Linear,
@@ -414,6 +421,51 @@ end
         float64_eos = RecenteredTEOS10EquationOfState(Float64, θ₀, Sᴬ₀, Z₀)
         @test (@inferred SeawaterPolynomials.ρ″(2.3, 34.9, 0.5, 2, float64_eos)) isa Float64
         @test computes_in_float64(SeawaterPolynomials.ρ″, 2.3, 34.9, 0.5, 2, float64_eos)
+    end
+end
+
+@testset "Adapt" begin
+    @testset "Equations of state without arrays [$FT]" for FT in (Float64, Float32)
+        equations_of_state = [TEOS10EquationOfState(FT),
+                              TEOS10EquationOfState(FT; reference_density=1026),
+                              RoquetEquationOfState(FT, :Linear),
+                              RoquetEquationOfState(FT, :SecondOrder)]
+
+        for eos in equations_of_state, to in (ViewAdaptor(), Array)
+            @test (@inferred Adapt.adapt(to, eos)) === eos
+        end
+    end
+
+    @testset "Re-centered TEOS-10 equation of state [$FT]" for FT in (Float64, Float32)
+        eos = RecenteredTEOS10EquationOfState(FT, [1, 2, 10.3], [34.7, 34.8, 35.1], [-4000, -2000, -100];
+                                              reference_density = 1026)
+
+        polynomial = eos.seawater_polynomial
+        adapted_eos = @inferred Adapt.adapt(ViewAdaptor(), eos)
+        adapted_polynomial = adapted_eos.seawater_polynomial
+
+        @test adapted_eos isa RecenteredTEOS10EquationOfState{FT}
+        @test adapted_eos.reference_density === eos.reference_density
+        @test adapted_polynomial isa RecenteredTEOS10SeawaterPolynomial{FT, <:SubArray{FT, 2}, <:SubArray{FT, 1}}
+        @test adapted_polynomial === @inferred Adapt.adapt(ViewAdaptor(), polynomial)
+
+        for name in fieldnames(RecenteredTEOS10SeawaterPolynomial)
+            @test parent(getfield(adapted_polynomial, name)) === getfield(polynomial, name)
+        end
+
+        for f in (SeawaterPolynomials.ρ″,
+                  SeawaterPolynomials.thermal_sensitivity,
+                  SeawaterPolynomials.haline_sensitivity,
+                  SeawaterPolynomials.thermal_expansion,
+                  SeawaterPolynomials.haline_contraction)
+
+            arguments = (FT(2.3), FT(34.9), FT(0.5), 2)
+            @test (@inferred f(arguments..., adapted_eos)) === f(arguments..., eos)
+            @test allocations(f, arguments..., adapted_eos) == 0
+        end
+
+        # Adapting to the array type that is already held changes nothing
+        @test Adapt.adapt(Array, eos).seawater_polynomial.coefficients === polynomial.coefficients
     end
 end
 
