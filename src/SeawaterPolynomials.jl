@@ -102,6 +102,29 @@ const total_density = ρ
 const density_anomaly = ρ′
 
 """
+    ρ″(θ, Sᴬ, δZ, k, equation_of_state)
+
+Return the difference between the density of a seawater parcel with conservative temperature `θ`
+and absolute salinity `Sᴬ`, displaced vertically by `δZ` from the geopotential height of the
+`k`-th reference level of `equation_of_state`, and the density of the reference state of that level,
+
+```math
+ρ″ = ρ′(θ, Sᴬ, Z₀ₖ + δZ) - ρ′(θ₀ₖ, Sᴬ₀ₖ, Z₀ₖ) .
+```
+
+The difference is evaluated without subtracting two density anomalies, so that it is accurate
+in single precision. `ρ″` is defined for equations of state that hold a reference state
+`(θ₀ₖ, Sᴬ₀ₖ, Z₀ₖ)` on each level `k`, such as `TEOS10.RecenteredTEOS10EquationOfState`.
+
+The vertical displacement `δZ` is positive upwards.
+
+The function aliases `density_perturbation`.
+"""
+function ρ″ end
+
+const density_perturbation = ρ″
+
+"""
     thermal_expansion(θ, Sᴬ, Z, equation_of_state)
 
 Return the "Boussinesq thermal expansion coefficient" for a seawater parcel with reference
@@ -146,6 +169,9 @@ The geopotential height is defined such that ``Z(x, y) = 0`` at sea level and *d
 downwards to negative values, towards the bottom of the ocean.
 """
 @inline haline_contraction(θ, Sᴬ, Z, eos::BEOS) = haline_sensitivity(θ, Sᴬ, Z, eos) / eos.reference_density
+
+@inline thermal_expansion(θ, Sᴬ, δZ, k, eos::BEOS) = thermal_sensitivity(θ, Sᴬ, δZ, k, eos) / eos.reference_density
+@inline haline_contraction(θ, Sᴬ, δZ, k, eos::BEOS) = haline_sensitivity(θ, Sᴬ, δZ, k, eos) / eos.reference_density
 
 """
     AbstractSeawaterPolynomial
