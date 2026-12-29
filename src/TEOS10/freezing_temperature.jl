@@ -78,7 +78,7 @@ Direct translation of `gsw_ct_freezing_poly` of https://github.com/TEOS-10/GSW-C
 end
 
 """
-    ∂θᶠʳ∂Sᴬ(Sᴬ, p, saturation_fraction = 1)
+    ∂Sᴬ_θᶠʳ(Sᴬ, p, saturation_fraction = 1)
 
 Return ``∂θᶠʳ/∂Sᴬ``, the derivative of [`θᶠʳ`](@ref) with respect to absolute
 salinity at fixed sea pressure, in K/(g/kg). This is the exact derivative of the polynomial fit. It matches
@@ -90,7 +90,7 @@ differs by the sign of one term of the dissolved-air correction (about ``3 × 10
 - `p`  : sea pressure (absolute pressure - 10.1325 dbar)             [dbar]
 - `saturation_fraction` : saturation fraction of dissolved air, 0 (air-free) to 1 (air-saturated)
 """
-@inline function ∂θᶠʳ∂Sᴬ(Sᴬ, p, saturation_fraction = 1)
+@inline function ∂Sᴬ_θᶠʳ(Sᴬ, p, saturation_fraction = 1)
     Sᴬ, p, saturation_fraction = map(float, promote(Sᴬ, p, saturation_fraction))
     FT = typeof(Sᴬ)
     x  = sqrt(Sᴬ / 100)
@@ -108,7 +108,7 @@ differs by the sign of one term of the dissolved-air correction (about ``3 × 10
 end
 
 """
-    ∂θᶠʳ∂p(Sᴬ, p)
+    ∂p_θᶠʳ(Sᴬ, p)
 
 Return ``∂θᶠʳ/∂p``, the derivative of [`θᶠʳ`](@ref) with respect to sea pressure
 at fixed absolute salinity, in K/dbar. It does not depend on the saturation fraction.
@@ -119,7 +119,7 @@ which returns the same derivative in K/Pa.
 - `Sᴬ` : absolute salinity                                           [g/kg]
 - `p`  : sea pressure (absolute pressure - 10.1325 dbar)             [dbar]
 """
-@inline function ∂θᶠʳ∂p(Sᴬ, p)
+@inline function ∂p_θᶠʳ(Sᴬ, p)
     Sᴬ, p = map(float, promote(Sᴬ, p))
     FT = typeof(Sᴬ)
     Sᵣ = Sᴬ / 100
