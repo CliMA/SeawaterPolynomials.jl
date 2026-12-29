@@ -8,8 +8,8 @@ export
     θᴾ_from_T,
     θᴾ_from_θ,
     θᶠʳ,
-    ∂θᶠʳ∂Sᴬ,
-    ∂θᶠʳ∂p
+    ∂Sᴬ_θᶠʳ,
+    ∂p_θᶠʳ
 
 using SeawaterPolynomials: AbstractSeawaterPolynomial, BoussinesqEquationOfState
 
