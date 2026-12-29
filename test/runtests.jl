@@ -186,13 +186,13 @@ end
 
             # GSW-C's salinity derivative has the wrong sign on one dissolved-air term, so it is only used air-free
             expected_salinity_derivative, expected_pressure_derivative = gsw_freezing_derivatives(Sᴬ, p, 0.0)
-            @test ∂θᶠʳ∂Sᴬ(Sᴬ, p, 0) ≈ expected_salinity_derivative rtol=1e-12
-            @test ∂θᶠʳ∂p(Sᴬ, p) ≈ expected_pressure_derivative rtol=1e-12
+            @test ∂Sᴬ_θᶠʳ(Sᴬ, p, 0) ≈ expected_salinity_derivative rtol=1e-12
+            @test ∂p_θᶠʳ(Sᴬ, p) ≈ expected_pressure_derivative rtol=1e-12
 
             expected_salinity_derivative = central_difference(S -> θᶠʳ(S, p, saturation_fraction), Sᴬ, 1e-3)
             expected_pressure_derivative = central_difference(p′ -> θᶠʳ(Sᴬ, p′, saturation_fraction), p, 1e-1)
-            @test ∂θᶠʳ∂Sᴬ(Sᴬ, p, saturation_fraction) ≈ expected_salinity_derivative rtol=1e-8
-            @test ∂θᶠʳ∂p(Sᴬ, p) ≈ expected_pressure_derivative rtol=1e-8
+            @test ∂Sᴬ_θᶠʳ(Sᴬ, p, saturation_fraction) ≈ expected_salinity_derivative rtol=1e-8
+            @test ∂p_θᶠʳ(Sᴬ, p) ≈ expected_pressure_derivative rtol=1e-8
         end
     end
 
@@ -200,8 +200,8 @@ end
         θ = θᶠʳ(34.5f0, 500f0)
         @test θ isa Float32
         @test θ ≈ GibbsSeaWater.gsw_ct_freezing_poly(34.5, 500.0, 1.0) rtol=1e-6
-        @test ∂θᶠʳ∂Sᴬ(34.5f0, 500f0) isa Float32
-        @test ∂θᶠʳ∂p(34.5f0, 500f0) isa Float32
+        @test ∂Sᴬ_θᶠʳ(34.5f0, 500f0) isa Float32
+        @test ∂p_θᶠʳ(34.5f0, 500f0) isa Float32
         @test θᶠʳ(35, 0) isa Float64
     end
 end
